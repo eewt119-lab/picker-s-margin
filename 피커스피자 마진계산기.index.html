@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>피커스피자 점주용 마진계산기</title>
+  <style>
+    :root {
+      --red: #D32F2F;
+      --red-dark: #B71C1C;
+      --red-light: #FFEBEE;
+      --bg: #F7F8FA;
+      --card: #FFFFFF;
+      --text: #1E2024;
+      --muted: #6B7280;
+      --border: #E5E7EB;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: 48px;
+    }
+    .header {
+      background: linear-gradient(135deg, #E53935 0%, #B71C1C 100%);
+      color: #fff;
+      padding: 18px 16px 20px;
+      text-align: center;
+      box-shadow: 0 2px 10px rgba(211,47,47,0.2);
+    }
+    .logo-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 4px;
+    }
+    /* 로고 이미지 크기 조절 */
+    .brand-logo {
+      height: 36px;
+      width: auto;
+      border-radius: 6px;
+      background: #fff;
+      padding: 3px 6px;
+      object-fit: contain;
+    }
+    .header h1 { font-size: 20px; font-weight: 800; letter-spacing: -0.3px; }
+    .header p { font-size: 13px; opacity: 0.92; margin-top: 2px; }
+    .store-bar {
+      max-width: 760px;
+      margin: 14px auto 0;
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .store-bar label { font-size: 13px; font-weight: 800; color: #374151; white-space: nowrap; }
+    .store-bar select {
+      flex: 1;
+      max-width: 260px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid #D1D5DB;
+      font-size: 14px;
+      font-weight: 700;
+      background: #fff;
+      color: var(--text);
+    }
+    .container {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 14px 16px;
+    }
+    .hero {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 20px;
+      border: 2px solid var(--red);
+      box-shadow: 0 6px 20px rgba(211,47,47,0.08);
+      margin-bottom: 16px;
+    }
+    .hero-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .hero-label { font-size: 13px; color: var(--muted); font-weight: 600; }
+    .hero-profit { font-size: 32px; font-weight: 900; color: var(--red); letter-spacing: -0.5px; }
+    .hero-margin {
+      display: inline-block;
+      background: var(--red-light);
+      color: var(--red-dark);
+      font-weight: 800;
+      font-size: 14px;
+      padding: 4px 10px;
+      border-radius: 99px;
+      margin-top: 4px;
+    }
+    .hero-meta { text-align: right; font-size: 13px; color: var(--muted); }
+    .hero-meta strong { color: var(--text); font-size: 15px; }
+    .unit-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 16px;
+    }
+    .unit-box {
+      background: #FAFAFB;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 10px;
+      text-align: center;
+    }
+    .unit-box.pickup { background: #FFF5F5; border-color: #FFCDD2; }
+    .unit-name { font-size: 12px; font-weight: 700; color: var(--muted); }
+    .unit-val { font-size: 18px; font-weight: 800; margin-top: 4px; color: var(--text); }
+    .unit-box.pickup .unit-val { color: var(--red); }
+    .unit-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+    .card {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 18px;
+      border: 1px solid var(--border);
+      margin-bottom: 16px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+    }
+    .card-title {
+      font-size: 16px;
+      font-weight: 800;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .badge {
+      background: var(--red);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 99px;
+    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .field label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 700;
+      color: #374151;
+      margin-bottom: 4px;
+    }
+    .field input[type="number"] {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #D1D5DB;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+      background: #fff;
+    }
+    .field input[type="number"]:focus {
+      outline: none;
+      border-color: var(--red);
+      box-shadow: 0 0 0 3px rgba(211,47,47,0.12);
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--red);
+      margin-top: 6px;
+    }
+    .divider { height: 1px; background: var(--border); margin: 16px 0; }
+    .sub-title { font-size: 13px; font-weight: 800; color: #374151; margin-bottom: 10px; }
+    .btn-group { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .pill-btn {
+      padding: 7px 12px;
+      border-radius: 99px;
+      border: 1px solid #D1D5DB;
+      background: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      color: #374151;
+    }
+    .pill-btn.active {
+      background: var(--red);
+      color: #fff;
+      border-color: var(--red);
+    }
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #F9FAFB;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      margin-top: 12px;
+    }
+    .toggle-row input { width: 18px; height: 18px; accent-color: var(--red); }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      margin-top: 10px;
+    }
+    th, td {
+      padding: 9px 6px;
+      border-bottom: 1px solid var(--border);
+      text-align: right;
+    }
+    th:first-child, td:first-child { text-align: left; }
+    th { background: #F9FAFB; font-weight: 800; color: #4B5563; font-size: 12px; }
+    .highlight-row { background: var(--red-light); font-weight: 800; color: var(--red-dark); }
+    .bar-wrap {
+      display: flex;
+      height: 18px;
+      border-radius: 99px;
+      overflow: hidden;
+      background: #E5E7EB;
+      margin: 12px 0;
+    }
+    .bar-seg { height: 100%; transition: width 0.2s; }
+    .legend { display: flex; flex-wrap: wrap; gap: 10px; font-size: 12px; color: #4B5563; }
+    .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 4px; }
+    .tip-box {
+      background: #FFF5F5;
+      border-left: 4px solid var(--red);
+      padding: 12px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      color: #374151;
+      margin-top: 12px;
+    }
+    .action-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+    .btn {
+      padding: 12px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      border: none;
+    }
+    .btn-primary { background: var(--red); color: #fff; }
+    .btn-secondary { background: #F3F4F6; color: #374151; }
+    @media (max-width: 520px) {
+      .unit-grid, .grid-2, .grid-3 { grid-template-columns: 1fr; }
+      .hero-meta { text-align: left; }
+      .store-bar { flex-direction: column; align-items: stretch; }
+      .store-bar select { max-width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="logo-wrap">
+      <!-- ▼ 같은 폴더에 logo.png 파일을 두면 자동으로 로고가 표시됩니다 (없으면 숨김 처리) -->
+      <img src="logo.png" alt="PICKER'S PIZZA" class="brand-logo" onerror="this.style.display='none'" />
+      <h1>피커스피자 마진계산기</h1>
+    </div>
+    <p>객단가·수수료·고정비를 조절해 한 달 순수익을 바로 확인하세요</p>
+  </div>
+
+  <!-- 매장별 기본값 선택 바 -->
+  <div class="store-bar">
+    <label for="storeSelect">매장 기본값 불러오기</label>
+    <select id="storeSelect">
+      <option value="standard">기본 표준 (월 1억 / 3,030건)</option>
+      <option value="songpa">송파본점</option>
+      <option value="gangdong">강동직영점</option>
+      <option value="gwangjin">광진점</option>
+      <option value="unseo">운서점</option>
+    </select>
+  </div>
+
+  <div class="container">
+    <!-- 상단 요약 -->
+    <div class="hero">
+      <div class="hero-top">
+        <div>
+          <div class="hero-label">한 달 예상 순수익 (고정비 제외)</div>
+          <div class="hero-profit" id="monthlyProfit">0원</div>
+          <div class="hero-margin" id="monthlyMargin">최종 수익률 0.0%</div>
+        </div>
+        <div class="hero-meta">
+          <div>월 매출: <strong id="monthlySales">0원</strong></div>
+          <div>월 고정비: <strong id="totalFixedDisplay">0원</strong></div>
+          <div>손익분기점: <strong id="bepOrders">일 0건</strong></div>
+        </div>
+      </div>
+
+      <div class="unit-grid">
+        <div class="unit-box">
+          <div class="unit-name">배민배달 1건당 남는 돈</div>
+          <div class="unit-val" id="baeminUnit">0원</div>
+          <div class="unit-sub" id="baeminRate">0.0%</div>
+        </div>
+        <div class="unit-box">
+          <div class="unit-name">쿠팡이츠 1건당 남는 돈</div>
+          <div class="unit-val" id="coupangUnit">0원</div>
+          <div class="unit-sub" id="coupangRate">0.0%</div>
+        </div>
+        <div class="unit-box pickup">
+          <div class="unit-name">순수 포장 1건당 남는 돈</div>
+          <div class="unit-val" id="pickupUnit">0원</div>
+          <div class="unit-sub" id="pickupRate">0.0%</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 1단계: 기본 매출 & 고정비 -->
+    <div class="card">
+      <div class="card-title"><span class="badge">1단계</span> 우리 매장 매출 · 고정비 입력</div>
+      <div class="grid-3">
+        <div class="field">
+          <label>평균 객단가 (원)</label>
+          <input type="number" id="orderPrice" value="33000" step="500" />
+        </div>
+        <div class="field">
+          <label>식자재 원가율 (%)</label>
+          <input type="number" id="cogsRate" value="24.1" step="0.1" />
+        </div>
+        <div class="field">
+          <label>월 주문 건수 (건)</label>
+          <input type="number" id="monthlyOrders" value="3030" step="10" />
+        </div>
+      </div>
+      <input type="range" id="ordersSlider" min="500" max="6000" step="10" value="3030" />
+
+      <div class="divider"></div>
+      <div class="sub-title">채널별 주문 비중 (합계 100%)</div>
+      <div class="grid-3">
+        <div class="field">
+          <label>배민 비중 (%)</label>
+          <input type="number" id="mixBaemin" value="50" min="0" max="100" />
+        </div>
+        <div class="field">
+          <label>쿠팡 비중 (%)</label>
+          <input type="number" id="mixCoupang" value="35" min="0" max="100" />
+        </div>
+        <div class="field">
+          <label>포장 비중 (%)</label>
+          <input type="number" id="mixPickup" value="15" min="0" max="100" />
+        </div>
+      </div>
+
+      <div class="divider"></div>
+      <div class="sub-title">한 달 고정비 (만원 단위)</div>
+      <div class="grid-3">
+        <div class="field">
+          <label>인건비 (만원)</label>
+          <input type="number" id="fixedLabor" value="1000" step="10" />
+        </div>
+        <div class="field">
+          <label>임대료 (만원)</label>
+          <input type="number" id="fixedRent" value="150" step="5" />
+        </div>
+        <div class="field">
+          <label>공과금 (만원)</label>
+          <input type="number" id="fixedUtil" value="50" step="5" />
+        </div>
+      </div>
+      <div class="grid-2" style="margin-top:10px;">
+        <div class="field">
+          <label>세무 기장료 (만원)</label>
+          <input type="number" id="fixedTax" value="5" step="1" />
+        </div>
+        <div class="field">
+          <label>기타 잡비 (만원)</label>
+          <input type="number" id="fixedEtc" value="0" step="1" />
+        </div>
+      </div>
+    </div>
+
+    <!-- 2단계: 배민·쿠팡·포장 상세 설정 -->
+    <div class="card">
+      <div class="card-title"><span class="badge">2단계</span> 배달 수수료 · 쿠폰 · 광고비 설정</div>
+      <div class="grid-2">
+        <div style="border:1px solid var(--border); padding:12px; border-radius:12px;">
+          <div class="sub-title" style="color:#0D9488;">배민배달</div>
+          <div class="grid-2">
+            <div class="field"><label>중개료 (%)</label><input type="number" id="bBroker" value="7.8" step="0.1" /></div>
+            <div class="field"><label>결제수수료 (%)</label><input type="number" id="bPg" value="3.0" step="0.1" /></div>
+            <div class="field"><label>배달비 (원)</label><input type="number" id="bDeliv" value="3400" step="100" /></div>
+            <div class="field"><label>쿠폰 할인 (원)</label><input type="number" id="bCoupon" value="7000" step="500" /></div>
+            <div class="field"><label>광고비 비율 (%)</label><input type="number" id="bAd" value="10" step="0.5" /></div>
+          </div>
+        </div>
+
+        <div style="border:1px solid var(--border); padding:12px; border-radius:12px;">
+          <div class="sub-title" style="color:#2563EB;">쿠팡이츠</div>
+          <div class="grid-2">
+            <div class="field"><label>중개료 (%)</label><input type="number" id="cBroker" value="7.8" step="0.1" /></div>
+            <div class="field"><label>결제수수료 (%)</label><input type="number" id="cPg" value="3.0" step="0.1" /></div>
+            <div class="field"><label>배달비 (원)</label><input type="number" id="cDeliv" value="3400" step="100" /></div>
+            <div class="field"><label>쿠폰 할인 (원)</label><input type="number" id="cCoupon" value="7000" step="500" /></div>
+            <div class="field"><label>광고비 비율 (%)</label><input type="number" id="cAd" value="10" step="0.5" /></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="toggle-row">
+        <span>배달 수수료·배달비·광고비 부가세(10%) 포함 계산</span>
+        <input type="checkbox" id="includeVat" checked />
+      </div>
+
+      <div class="divider"></div>
+      <div class="sub-title">순수 포장 할인 금액 선택 (카드수수료 1.5% 기준)</div>
+      <div class="btn-group" id="pickupBtns">
+        <button class="pill-btn" data-val="0">0원</button>
+        <button class="pill-btn" data-val="2000">2,000원</button>
+        <button class="pill-btn" data-val="3000">3,000원</button>
+        <button class="pill-btn" data-val="4000">4,000원</button>
+        <button class="pill-btn active" data-val="5000">5,000원</button>
+        <button class="pill-btn" data-val="6000">6,000원</button>
+        <button class="pill-btn" data-val="7000">7,000원</button>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>포장 할인</th>
+            <th>손님 결제</th>
+            <th>남는 돈 (1건)</th>
+            <th>배민 대비 추가 수익</th>
+          </tr>
+        </thead>
+        <tbody id="pickupTable"></tbody>
+      </table>
+    </div>
+
+    <!-- 3단계: 쉬운 수익 리포트 -->
+    <div class="card">
+      <div class="card-title"><span class="badge">3단계</span> 매출 100%가 어디로 나가나요?</div>
+      <div class="bar-wrap" id="breakdownBar"></div>
+      <div class="legend" id="breakdownLegend"></div>
+      <div class="tip-box" id="tipBox"></div>
+      <div class="action-row">
+        <button class="btn btn-primary" onclick="copySummary()">카톡 공유용 결과 복사</button>
+        <button class="btn btn-secondary" onclick="applyPreset(document.getElementById('storeSelect').value)">선택 매장 기본값으로 복원</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ▼ 매장별 기본값 설정 (숫자를 매장 실제 상황에 맞게 수정하시면 됩니다)
+    const STORE_PRESETS = {
+      standard: {
+        name: "기본 표준",
+        orderPrice: 33000, cogsRate: 24.1, monthlyOrders: 3030,
+        mixBaemin: 50, mixCoupang: 35, mixPickup: 15,
+        fixedLabor: 1000, fixedRent: 150, fixedUtil: 50, fixedTax: 5, fixedEtc: 0,
+        pickupDiscount: 5000
+      },
+      songpa: {
+        name: "송파본점",
+        orderPrice: 33000, cogsRate: 24.1, monthlyOrders: 3030,
+        mixBaemin: 50, mixCoupang: 35, mixPickup: 15,
+        fixedLabor: 1000, fixedRent: 150, fixedUtil: 50, fixedTax: 5, fixedEtc: 0,
+        pickupDiscount: 5000
+      },
+      gangdong: {
+        name: "강동직영점",
+        orderPrice: 33000, cogsRate: 24.1, monthlyOrders: 2400,
+        mixBaemin: 50, mixCoupang: 35, mixPickup: 15,
+        fixedLabor: 850, fixedRent: 150, fixedUtil: 45, fixedTax: 5, fixedEtc: 0,
+        pickupDiscount: 5000
+      },
+      gwangjin: {
+        name: "광진점",
+        orderPrice: 33000, cogsRate: 24.1, monthlyOrders: 2000,
+        mixBaemin: 50, mixCoupang: 35, mixPickup: 15,
+        fixedLabor: 700, fixedRent: 150, fixedUtil: 40, fixedTax: 5, fixedEtc: 0,
+        pickupDiscount: 5000
+      },
+      unseo: {
+        name: "운서점",
+        orderPrice: 33000, cogsRate: 24.1, monthlyOrders: 1800,
+        mixBaemin: 50, mixCoupang: 35, mixPickup: 15,
+        fixedLabor: 600, fixedRent: 150, fixedUtil: 40, fixedTax: 5, fixedEtc: 0,
+        pickupDiscount: 5000
+      }
+    };
+
+    let pickupDiscount = 5000;
+    const fmt = n => Math.round(n).toLocaleString('ko-KR') + '원';
+
+    function calcDelivery(price, cogs, broker, pg, deliv, coupon, adRate, vatMult) {
+      const actual = Math.max(0, price - coupon);
+      const fee = (actual * (broker + pg) / 100 + deliv) * vatMult;
+      const ad = (price * adRate / 100) * vatMult;
+      const profit = actual - cogs - fee - ad;
+      return { actual, fee, ad, profit };
+    }
+
+    function update() {
+      const price = +document.getElementById('orderPrice').value || 0;
+      const cogsRate = +document.getElementById('cogsRate').value || 0;
+      const orders = +document.getElementById('monthlyOrders').value || 0;
+      const cogs = price * cogsRate / 100;
+      const vatMult = document.getElementById('includeVat').checked ? 1.1 : 1.0;
+
+      const mixB = +document.getElementById('mixBaemin').value || 0;
+      const mixC = +document.getElementById('mixCoupang').value || 0;
+      const mixP = +document.getElementById('mixPickup').value || 0;
+      const mixSum = mixB + mixC + mixP || 1;
+
+      const fixedTotal = (
+        (+document.getElementById('fixedLabor').value || 0) +
+        (+document.getElementById('fixedRent').value || 0) +
+        (+document.getElementById('fixedUtil').value || 0) +
+        (+document.getElementById('fixedTax').value || 0) +
+        (+document.getElementById('fixedEtc').value || 0)
+      ) * 10000;
+
+      const bRes = calcDelivery(
+        price, cogs,
+        +document.getElementById('bBroker').value || 0,
+        +document.getElementById('bPg').value || 0,
+        +document.getElementById('bDeliv').value || 0,
+        +document.getElementById('bCoupon').value || 0,
+        +document.getElementById('bAd').value || 0,
+        vatMult
+      );
+
+      const cRes = calcDelivery(
+        price, cogs,
+        +document.getElementById('cBroker').value || 0,
+        +document.getElementById('cPg').value || 0,
+        +document.getElementById('cDeliv').value || 0,
+        +document.getElementById('cCoupon').value || 0,
+        +document.getElementById('cAd').value || 0,
+        vatMult
+      );
+
+      const pActual = Math.max(0, price - pickupDiscount);
+      const pCard = pActual * 0.015;
+      const pProfit = pActual - cogs - pCard;
+
+      const oB = orders * (mixB / mixSum);
+      const oC = orders * (mixC / mixSum);
+      const oP = orders * (mixP / mixSum);
+
+      const totalSales = price * orders;
+      const totalContrib = oB * bRes.profit + oC * cRes.profit + oP * pProfit;
+      const netProfit = totalContrib - fixedTotal;
+      const avgContrib = orders > 0 ? totalContrib / orders : 0;
+      const bepDaily = avgContrib > 0 ? Math.ceil((fixedTotal / avgContrib) / 30) : 0;
+
+      document.getElementById('monthlyProfit').textContent = fmt(netProfit);
+      document.getElementById('monthlyMargin').textContent =
+        '최종 수익률 ' + (totalSales > 0 ? (netProfit / totalSales * 100).toFixed(1) : '0.0') + '%';
+      document.getElementById('monthlySales').textContent = fmt(totalSales);
+      document.getElementById('totalFixedDisplay').textContent = fmt(fixedTotal);
+      document.getElementById('bepOrders').textContent = `일 약 ${bepDaily}건`;
+
+      document.getElementById('baeminUnit').textContent = fmt(bRes.profit);
+      document.getElementById('baeminRate').textContent = (price > 0 ? (bRes.profit / price * 100).toFixed(1) : '0.0') + '%';
+      document.getElementById('coupangUnit').textContent = fmt(cRes.profit);
+      document.getElementById('coupangRate').textContent = (price > 0 ? (cRes.profit / price * 100).toFixed(1) : '0.0') + '%';
+      document.getElementById('pickupUnit').textContent = fmt(pProfit);
+      document.getElementById('pickupRate').textContent = (price > 0 ? (pProfit / price * 100).toFixed(1) : '0.0') + '%';
+
+      const tbody = document.getElementById('pickupTable');
+      tbody.innerHTML = [0, 2000, 3000, 4000, 5000, 6000, 7000].map(d => {
+        const pay = Math.max(0, price - d);
+        const prof = pay - cogs - (pay * 0.015);
+        const diff = prof - bRes.profit;
+        const cls = d === pickupDiscount ? ' class="highlight-row"' : '';
+        return `<tr${cls}>
+          <td>${d.toLocaleString()}원 할인</td>
+          <td>${fmt(pay)}</td>
+          <td>${fmt(prof)}</td>
+          <td>+${fmt(diff)}</td>
+        </tr>`;
+      }).join('');
+
+      const tCogs = cogs * orders;
+      const tCoupon = oB * (+document.getElementById('bCoupon').value || 0) +
+                      oC * (+document.getElementById('cCoupon').value || 0) +
+                      oP * pickupDiscount;
+      const tFeeAd = oB * (bRes.fee + bRes.ad) + oC * (cRes.fee + cRes.ad) + oP * pCard;
+      const segs = [
+        { label: '식자재 원가', val: Math.max(0, tCogs), color: '#F59E0B' },
+        { label: '할인·쿠폰', val: Math.max(0, tCoupon), color: '#FB7185' },
+        { label: '수수료·광고비', val: Math.max(0, tFeeAd), color: '#6366F1' },
+        { label: '월 고정비', val: Math.max(0, fixedTotal), color: '#64748B' },
+        { label: '남는 순수익', val: Math.max(0, netProfit), color: '#D32F2F' },
+      ];
+      const base = totalSales || 1;
+      document.getElementById('breakdownBar').innerHTML = segs.map(s =>
+        `<div class="bar-seg" style="width:${(s.val / base * 100).toFixed(1)}%;background:${s.color}"></div>`
+      ).join('');
+      document.getElementById('breakdownLegend').innerHTML = segs.map(s =>
+        `<span><i class="dot" style="background:${s.color}"></i>${s.label} ${(s.val / base * 100).toFixed(1)}%</span>`
+      ).join('');
+
+      const diffPickup = pProfit - bRes.profit;
+      document.getElementById('tipBox').innerHTML =
+        `💡 <strong>쉬운 요약:</strong> 포장(${pickupDiscount.toLocaleString()}원 할인) 1건이 배민 1건보다 <strong>+${fmt(diffPickup)} 더 남습니다.</strong> ` +
+        `고정비(${fmt(fixedTotal)})를 넘기려면 하루 평균 <strong>약 ${bepDaily}건</strong> 이상 주문이 필요합니다.`;
+    }
+
+    function applyPreset(key) {
+      const p = STORE_PRESETS[key] || STORE_PRESETS.standard;
+      document.getElementById('orderPrice').value = p.orderPrice;
+      document.getElementById('cogsRate').value = p.cogsRate;
+      document.getElementById('monthlyOrders').value = p.monthlyOrders;
+      document.getElementById('ordersSlider').value = p.monthlyOrders;
+      document.getElementById('mixBaemin').value = p.mixBaemin;
+      document.getElementById('mixCoupang').value = p.mixCoupang;
+      document.getElementById('mixPickup').value = p.mixPickup;
+      document.getElementById('fixedLabor').value = p.fixedLabor;
+      document.getElementById('fixedRent').value = p.fixedRent;
+      document.getElementById('fixedUtil').value = p.fixedUtil;
+      document.getElementById('fixedTax').value = p.fixedTax;
+      document.getElementById('fixedEtc').value = p.fixedEtc;
+      pickupDiscount = p.pickupDiscount;
+      document.querySelectorAll('#pickupBtns .pill-btn').forEach(b => {
+        b.classList.toggle('active', +b.dataset.val === pickupDiscount);
+      });
+      update();
+    }
+
+    function copySummary() {
+      const storeName = STORE_PRESETS[document.getElementById('storeSelect').value].name;
+      const text = [
+        `[피커스피자 ${storeName} 마진 계산 요약]`,
+        `- 월 매출: ${document.getElementById('monthlySales').textContent} (${document.getElementById('monthlyOrders').value}건)`,
+        `- 한 달 예상 순수익: ${document.getElementById('monthlyProfit').textContent} (${document.getElementById('monthlyMargin').textContent})`,
+        `- 월 고정비 합계: ${document.getElementById('totalFixedDisplay').textContent}`,
+        `- 1건당 남는 돈: 배민 ${document.getElementById('baeminUnit').textContent} / 쿠팡 ${document.getElementById('coupangUnit').textContent} / 포장(${pickupDiscount.toLocaleString()}원 할인) ${document.getElementById('pickupUnit').textContent}`,
+        `- 손익분기점: ${document.getElementById('bepOrders').textContent}`
+      ].join('\n');
+      navigator.clipboard.writeText(text).then(() => alert('카톡 공유용 요약이 복사되었습니다!'));
+    }
+
+    document.getElementById('storeSelect').addEventListener('change', e => applyPreset(e.target.value));
+
+    document.querySelectorAll('input').forEach(el => {
+      el.addEventListener('input', () => {
+        if (el.id === 'ordersSlider') document.getElementById('monthlyOrders').value = el.value;
+        if (el.id === 'monthlyOrders') document.getElementById('ordersSlider').value = el.value;
+        update();
+      });
+    });
+
+    document.querySelectorAll('#pickupBtns .pill-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#pickupBtns .pill-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        pickupDiscount = +btn.dataset.val;
+        update();
+      });
+    });
+
+    update();
+  </script>
+</body>
+</html>
